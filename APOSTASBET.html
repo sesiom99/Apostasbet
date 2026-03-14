@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Casa de Apostas</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<style>
+/* ==================== ESTILO GERAL ==================== */
+body {
+  font-family: Arial, sans-serif;
+  background: #0b0b0b;
+  color: white;
+  margin: 0;
+  padding-bottom: 220px;
+  display: flex;
+  justify-content: center;
+}
+.container {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+/* ==================== TÍTULO CASA DE APOSTAS PULSANDO ==================== */
+h1#tituloCasa {
+  font-size: 28px;
+  font-weight: 900;
+  text-align: center;
+  color: #d4af37;
+  letter-spacing: 2px;
+  text-shadow: 2px 2px 2px rgba(0,0,0,0.5); /* efeito 3D */
+  animation: pulsar 2s infinite alternate;
+  transform-origin: center;
+}
+@keyframes pulsar {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+/* ==================== INPUTS E BOTÕES ==================== */
+textarea, input, button {
+  width: 100%;
+  max-width: 100%;
+  margin: 10px auto;
+  display: block;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #333;
+  background: #111;
+  color: white;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+/* BOTÃO CARREGAR JOGOS */
+button#carregarJogos {
+  font-weight: bold;
+  cursor: pointer;
+  background: linear-gradient(90deg, #d4af37, #f5d76e);
+  color: black;
+  border: none;
+  border-radius: 8px;
+  padding: 12px;
+  box-shadow: 0 0 6px #d4af37, 0 0 12px #f5d76e, 0 0 20px rgba(245,215,110,0.7);
+  transition: transform 0.2s, box-shadow 0.2s;
+
+  width: 90%;          /* largura menor que o textarea */
+  max-width: 380px;    /* opcional, limita tamanho máximo */
+  margin: 10px auto;   /* centraliza horizontalmente */
+  display: block;
+}
+button#carregarJogos:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 12px #d4af37, 0 0 24px #f5d76e;
+}
+button#carregarJogos:active {
+  transform: scale(0.95);
+}
+/* ==================== BOTÃO VOLTAR ==================== */
+button#carregarJogos,
+button.backBtn {
+  background: linear-gradient(90deg, #d4af37, #f5d76e);
+  color: #000;
+  font-weight: bold;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 0 6px #d4af37, 0 0 12px #f5d76e, 0 0 20px rgba(245,215,110,0.7);
+
+  width: 90%;          /* largura menor que 100% do container */
+  max-width: 380px;    /* opcional, limite de tamanho */
+  margin: 10px auto;   /* centraliza horizontalmente */
+  display: block;
+}
+
+button#carregarJogos:hover,
+button.backBtn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 12px #d4af37, 0 0 24px #f5d76e;
+}
+
+button#carregarJogos:active,
+button.backBtn:active {
+  transform: scale(0.95);
+}
+
+/* ==================== EVENTOS E ODDS ==================== */
+.evento {
+  background: #111;
+  border: 1px solid #222;
+  border-radius: 12px;
+  padding: 14px;
+  margin: 10px auto;
+}
+.info {
+  font-size: 12px;
+  color: #aaa;
+  margin-bottom: 6px;
+}
+.odds-row,
+.linha {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 6px;
+  align-items: center;
+}
+.nomeLinha {
+  width: 50px;
+  text-align: center;
+  font-size: 12px;
+  color: #aaa;
+}
+.odd {
+  flex: 1;
+  min-width: 60px;
+  padding: 10px;
+  text-align: center;
+  background: #1a1a1a;
+  border-radius: 8px;
+  cursor: pointer;
+  border: 1px solid #333; /* borda padrão cinza */
+  font-size: 13px;
+  transition: 0.2s;
+  user-select: none;
+  outline: none; /* remove linha indesejada */
+}
+.odd:hover {
+  border: 1px solid #d4af37;
+  transform: scale(1.03);
+}
+.odd:active {
+  transform: scale(0.95);
+}
+
+/* ==================== ODDS SELECIONADAS ==================== */
+.selected {
+  background: linear-gradient(90deg,#d4af37,#f5d76e) !important;
+  color: #000 !important;
+  font-weight: bold;
+  border: 1px solid #f5d76e; /* apenas quando selecionada */
+  box-shadow: 0 0 6px #d4af37, 0 0 12px #f5d76e, 0 0 20px rgba(245,215,110,0.7);
+  animation: glowGold 0.8s infinite alternate;
+}
+@keyframes glowGold {
+  from { box-shadow:0 0 6px #d4af37,0 0 10px #f5d76e; }
+  to   { box-shadow:0 0 12px #d4af37,0 0 22px #f5d76e; }
+}
+
+/* ==================== CUPOM FLOUTANTE FIXO ==================== */
+#cupom {
+  position: fixed;
+  bottom: 20px;         /* sempre 20px acima do fundo */
+  left: 50%;
+  transform: translateX(-50%);
+  width: 95%;
+  max-width: 420px;
+  background: #111;
+  border-top: 2px solid #d4af37;
+  border-radius: 12px;  
+  box-shadow: 0 4px 20px rgba(0,0,0,0.7);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  pointer-events: auto;
+}
+
+#barraCupom {
+  background: linear-gradient(90deg, #d4af37, #f5d76e);
+  color: black;
+  padding: 12px 16px;
+  font-weight: bold;
+  display: flex;
+  justify-content: space-between;
+  cursor: pointer;
+  box-shadow: 0 0 6px #d4af37, 0 0 12px #f5d76e, 0 0 20px rgba(245,215,110,0.7);
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 12px 12px 0 0;
+}
+
+#conteudoCupom {
+  display: block;
+  max-height: 500px;
+  overflow-y: auto;      /* rolagem interna do conteúdo do cupom */
+  opacity: 1;
+  transition: max-height 0.3s ease, opacity 0.3s ease;
+}
+
+.itemCupom {
+  border-bottom: 1px solid #333;
+  padding: 6px 0;
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.remove { color: red; cursor: pointer; }
+
+.verMaisBtn {
+  background: linear-gradient(90deg, #d4af37, #f5d76e);
+  color: black;
+  font-size: 12px;
+  border-radius: 6px;
+  padding: 6px;
+  cursor: pointer;
+  text-align: center;
+  font-weight: bold;
+  transition: transform 0.2s;
+  margin: 6px auto;
+  display: inline-block;
+  min-width: 80px;
+}
+.verMaisBtn:hover { transform: scale(1.05); }
+
+/* Garante espaço no body para o cupom flutuante */
+body { padding-bottom: 220px; }
+/* ==================== ODDS SELECIONADAS ==================== */
+.selected {
+  background: linear-gradient(90deg,#d4af37,#f5d76e) !important;
+  color: #000 !important;
+  font-weight: bold;
+  border: 1px solid #f5d76e; 
+  box-shadow: 0 0 6px #d4af37, 0 0 12px #f5d76e, 0 0 20px rgba(245,215,110,0.7);
+  animation: glowGold 0.8s infinite alternate;
+}
+@keyframes glowGold {
+  from { box-shadow:0 0 6px #d4af37,0 0 10px #f5d76e; }
+  to   { box-shadow:0 0 12px #d4af37,0 0 22px #f5d76e; }
+}
+
+/* ==================== REMOVE BRILHO DAS ODDS NÃO SELECIONADAS ==================== */
+.odd:not(.selected) {
+  border: 1px solid #333 !important;
+  box-shadow: none !important;
+  background: #1a1a1a;
+  color: #fff;
+  font-weight: normal;
+}
+#escanteiosWrapper {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.linha.escanteio {
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.verMaisBtn {
+  background: linear-gradient(90deg, #d4af37, #f5d76e);
+  color: black;
+  font-size: 12px;
+  border-radius: 6px;
+  padding: 6px;
+  cursor: pointer;
+  text-align: center;
+  font-weight: bold;
+  transition: transform 0.2s, box-shadow 0.2s;
+  margin: 6px auto;
+  display: inline-block;
+  min-width: 80px;
+  border: 1px solid #f5d76e;
+  box-shadow: 0 0 6px #d4af37, 0 0 12px #f5d76e, 0 0 20px rgba(245,215,110,0.7);
+  animation: glowGold 0.8s infinite alternate;
+}
+
+.verMaisBtn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 12px #d4af37, 0 0 24px #f5d76e;
+}
+
+@keyframes glowGold {
+  from { box-shadow: 0 0 6px #d4af37, 0 0 10px #f5d76e; }
+  to   { box-shadow: 0 0 12px #d4af37, 0 0 22px #f5d76e; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+  <h1 id="tituloCasa">APOSTASBET</h1>
+  <textarea id="jsonInput" placeholder="Cole o JSON"></textarea>
+  <button id="carregarJogos" onclick="importar()">Carregar Jogos</button>
+  <div id="listaJogos"></div>
+  <div id="paginaMercados"></div>
+</div>
+
+<div id="cupom">
+  <div id="barraCupom" onclick="toggleCupom()">
+    <span id="cupomTitulo">Cupom (0)</span>
+    <span id="oddBarra">1.00</span>
+  </div>
+  <div id="conteudoCupom">
+    <div id="listaCupom"></div>
+    <input id="valor" placeholder="Valor da aposta" type="number" min="0">
+    <p>Retorno possível: R$ <b id="retorno">0.00</b></p>
+    <button id="btnApostar">Apostar</button>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+let eventos = [], cupom = [];
+
+// ==================== IMPORTAR JSON ====================
+function importar(){
+  try {
+    eventos = JSON.parse(document.getElementById("jsonInput").value);
+
+    // Esconde o textarea e o botão de carregar
+    document.getElementById("jsonInput").style.display = "none";
+    document.getElementById("carregarJogos").style.display = "none"; // ❌ agora esconde de verdade
+
+    carregar(); // chama função que gera a lista de jogos
+  } catch(e) {
+    console.error(e);
+    alert("JSON inválido");
+  }
+}
+// ==================== CARREGAR JOGOS ====================
+function carregar(){
+  let div = document.getElementById("listaJogos");
+  div.innerHTML = "";
+  eventos.forEach((e,i) => {
+    div.innerHTML += `
+      <div class="evento" onclick="abrirMercados(${i},event)">
+        <b>${e.t1} x ${e.t2}</b>
+        <div class="info">${e.liga} • ${e.data} ${e.hora}</div>
+        <div class="odds-row">
+          ${odd(e,e.t1,e.o1,"principal",i)}
+          ${odd(e,"Empate",e.ox,"principal",i)}
+          ${odd(e,e.t2,e.o2,"principal",i)}
+        </div>
+      </div>
+    `;
+  });
+  marcarSelecionados();
+}
+
+// ==================== ABRIR MERCADOS ====================
+function abrirMercados(i, event) {
+  if (event.target.classList.contains("odd")) return;
+
+  let e = eventos[i];
+  document.getElementById("listaJogos").style.display = "none";
+
+  // ESCANTEIOS INICIAIS
+  let escMain = ["5.5","6.5","7.5","8.5","9.5"];
+  let escHTML = "";
+
+  escMain.forEach(l=>{
+    escHTML += linhaMercado(e,"escanteios",l,i);
+  });
+
+  escHTML += `
+  <div class="verMaisBtn"
+       onclick="verMaisEscanteios(this,${i})"
+       data-aberto="false">
+       Ver Mais
+  </div>
+  `;
+
+  document.getElementById("paginaMercados").innerHTML = `
+    <button class="backBtn" id="btnVoltar">⬅ Voltar</button>
+    <h2 style="text-align:center">${e.t1} x ${e.t2}</h2>
+    <div class="info" style="text-align:center">${e.liga} • ${e.data} ${e.hora}</div>
+
+    <h3>Dupla Chance</h3>
+    <div class="odds-row">
+      ${odd(e,"1 ou Empate",e.duplaChance?.["1 ou Empate"]||0,"Dupla Chance",i)}
+      ${odd(e,"Empate ou 2",e.duplaChance?.["Empate ou 2"]||0,"Dupla Chance",i)}
+      ${odd(e,"1 ou 2",e.duplaChance?.["1 ou 2"]||0,"Dupla Chance",i)}
+    </div>
+
+    <h3>Ambas as Equipes Marcam</h3>
+    <div class="odds-row">
+      ${odd(e,"Sim",e.btts?.["Sim"]||0,"btts",i)}
+      ${odd(e,"Não",e.btts?.["Não"]||0,"btts",i)}
+    </div>
+
+    <h3>Gols</h3>${mercado(e,"gols",i)}
+
+  <h3>Escanteios</h3>
+<div id="escanteiosWrapper">
+
+<div class="escMain">
+${linhaMercado(e,"escanteios","3.5",i)}
+${linhaMercado(e,"escanteios","4.5",i)}
+${linhaMercado(e,"escanteios","5.5",i)}
+${linhaMercado(e,"escanteios","6.5",i)}
+${linhaMercado(e,"escanteios","7.5",i)}
+${linhaMercado(e,"escanteios","8.5",i)}
+${linhaMercado(e,"escanteios","9.5",i)}
+</div>
+
+<div class="escExtra" style="display:none">
+${linhaMercado(e,"escanteios","10.5",i)}
+${linhaMercado(e,"escanteios","11.5",i)}
+${linhaMercado(e,"escanteios","12.5",i)}
+${linhaMercado(e,"escanteios","13.5",i)}
+${linhaMercado(e,"escanteios","14.5",i)}
+</div>
+
+<div class="verMaisBtn" onclick="toggleEscanteios(this)">
+Ver Mais
+</div>
+
+</div>
+
+</div>
+
+    <h3>Cartões</h3>${mercado(e,"cartoes",i)}
+
+    <h3>Chutes no Gol</h3>${mercado(e,"chutes",i)}
+  `;
+
+  document.getElementById("btnVoltar").addEventListener("click", voltar);
+  marcarSelecionados();
+}
+
+
+
+// ==================== VOLTAR ====================
+function voltar() {
+  document.getElementById("paginaMercados").innerHTML = "";
+  document.getElementById("listaJogos").style.display = "block";
+}
+
+//  ESCANTEIOS 
+function toggleEscanteios(btn){
+
+  let extra = document.querySelector(".escExtra");
+
+  if(extra.style.display === "none"){
+    extra.style.display = "block";
+    btn.innerText = "Ver Menos";
+  } else {
+    extra.style.display = "none";
+    btn.innerText = "Ver Mais";
+  }
+
+}
+
+// ==================== LINHAS DE MERCADO ====================
+function linhaMercado(e,tipo,l,jogoIndex){
+  let over=e[tipo]?.["Over "+l]||0, under=e[tipo]?.["Under "+l]||0;
+  return `<div class="linha">
+    <div class="nomeLinha">${l}</div>
+    ${odd(e,"Over "+l,over,tipo,jogoIndex)}
+    ${odd(e,"Under "+l,under,tipo,jogoIndex)}
+  </div>`;
+}
+
+function mercado(e,tipo,jogoIndex){
+  let linhas = {
+    gols:["0.5","1.5","2.5","3.5","4.5"],
+    cartoes:["2.5","3.5","4.5","5.5","6.5"],
+    chutes:["3.5","4.5","5.5","6.5","7.5"]
+  }, html="";
+  linhas[tipo]?.forEach(l=>html+=linhaMercado(e,tipo,l,jogoIndex));
+  return html;
+}
+
+// ==================== TOGGLE ODDS ====================
+function toggle(el, jogo, nome, odd, mercado) {
+  let id = el.dataset.id;
+  let jogoIndex = id.split("|")[0];
+  let tipoNovo, linhaNova;
+
+  if(mercado !== "principal" && nome.includes(" ")) {
+    [tipoNovo, linhaNova] = nome.split(" ");
+    linhaNova = parseFloat(linhaNova);
+  }
+
+  let index = cupom.findIndex(c => c.id === id);
+
+  if(index > -1){
+    cupom.splice(index,1);
+  } else {
+    if(mercado === "principal"){
+      cupom = cupom.filter(c => !(c.jogo === jogo && c.mercado === "principal"));
+    } else if(tipoNovo === "Over" || tipoNovo === "Under"){
+      cupom = cupom.filter(c => {
+        if(c.jogo !== jogo || c.mercado !== mercado) return true;
+        if(c.nome.includes(" ")){
+          let [tipoExistente, linhaExistente] = c.nome.split(" ");
+          linhaExistente = parseFloat(linhaExistente);
+          if(tipoExistente === tipoNovo) return false;
+          if(tipoExistente !== tipoNovo && linhaExistente === linhaNova) return false;
+        }
+        return true;
+      });
+    } else {
+      cupom = cupom.filter(c => !(c.jogo===jogo && c.mercado===mercado));
+    }
+
+    // BTTS <-> Gols
+    if(mercado === "btts"){
+      cupom = cupom.filter(c => {
+        if(c.jogo !== jogo) return true;
+        if(c.mercado !== "gols") return true;
+        let linhaC = parseFloat(c.nome.split(" ")[1]);
+        return !(linhaC <= 1.5);
+      });
+    }
+    if(mercado === "gols" && linhaNova <= 1.5){
+      cupom = cupom.filter(c => !(c.jogo === jogo && c.mercado==="btts" && c.nome==="Sim"));
+    }
+
+    cupom.push({id,jogo,nome,odd,mercado,jogoIndex});
+  }
+
+  mostrar();
+  marcarSelecionados();
+}
+
+// ==================== CRIAR HTML DA ODD ====================
+function odd(e,nome,valor,mercado,jogoIndex){
+  let jogo = e.t1+" x "+e.t2;
+  return `<div class="odd" data-id="${jogoIndex}|${mercado}|${nome}" onclick="event.stopPropagation();toggle(this,'${jogo}','${nome}',${valor},'${mercado}')">${nome}<br>${valor}</div>`;
+}
+
+// ==================== MARCAR SELECIONADOS ====================
+function marcarSelecionados(){
+  document.querySelectorAll(".odd").forEach(el=>{
+    el.classList.remove("selected");  
+    el.style.boxShadow = "";           
+    el.style.border = "1px solid #333"; 
+    el.style.background = "#1a1a1a";
+    el.style.color = "#fff";
+    el.style.fontWeight = "normal";
+
+    let id = el.dataset.id;
+    if(cupom.some(c=>c.id===id)) el.classList.add("selected");
+  });
+}
+
+// ==================== CUPOM ====================
+document.addEventListener("DOMContentLoaded", () => {
+  const conteudo = document.getElementById("conteudoCupom");
+  if(conteudo){
+    conteudo.classList.remove("aberto");
+    conteudo.style.maxHeight = "0px";
+    conteudo.style.opacity = "0";
+  }
+  const valorInput = document.getElementById("valor");
+  if(valorInput) valorInput.addEventListener("input", mostrar);
+});
+
+// ==================== MOSTRAR CUPOM ====================
+function mostrar() {
+  const div = document.getElementById("listaCupom");
+  if(!div) return;
+  div.innerHTML = "";
+  let total = 1;
+
+  cupom.forEach((c,i)=>{ 
+    total *= c.odd; 
+    div.innerHTML += `<div class="itemCupom">
+      <span>${c.jogo}<br>${c.nome} (${c.odd.toFixed(2)})</span>
+      <span class="remove" onclick="remover(${i})">X</span>
+    </div>`; 
+  });
+
+  const oddBarra = document.getElementById("oddBarra");
+  if(oddBarra) oddBarra.innerText = total.toFixed(2);
+
+  const cupomTitulo = document.getElementById("cupomTitulo");
+  if(cupomTitulo) cupomTitulo.innerText = "Cupom (" + cupom.length + ")";
+
+  const retornoEl = document.getElementById("retorno");
+  let valor = parseFloat(document.getElementById("valor")?.value) || 0;
+  if(retornoEl) retornoEl.innerText = (valor * total).toFixed(2);
+}
+
+// ==================== REMOVER ITEM ====================
+function remover(index){
+  cupom.splice(index,1);
+  mostrar();
+  marcarSelecionados();
+}
+
+// ==================== TOGGLE CUPOM ====================
+function toggleCupom() {
+  const conteudo = document.getElementById("conteudoCupom");
+  if(!conteudo) return;
+
+  if (conteudo.classList.contains("aberto")) {
+    conteudo.classList.remove("aberto");
+    conteudo.style.maxHeight = "0px";
+    conteudo.style.opacity = "0";
+  } else {
+    conteudo.classList.add("aberto");
+    conteudo.style.opacity = "1";
+    requestAnimationFrame(() => {
+      conteudo.style.maxHeight = conteudo.scrollHeight + "px";
+    });
+  }
+}
+
+// COMPROVANTE
+function apostar() {
+  if (cupom.length === 0) {
+    alert("Selecione pelo menos uma odd!");
+    return;
+  }
+
+  let valor = parseFloat(document.getElementById("valor")?.value) || 0;
+  if (valor <= 0) {
+    alert("Digite um valor válido!");
+    return;
+  }
+
+  let totalOdd = cupom.reduce((t,c) => t*c.odd, 1);
+  let retorno = (valor*totalOdd).toFixed(2);
+
+  // Agrupa apostas por jogo
+  let jogos = {};
+  cupom.forEach(c => {
+    if(!jogos[c.jogo]) jogos[c.jogo] = [];
+    jogos[c.jogo].push(c);
+  });
+
+  const ticket = document.createElement("div");
+  ticket.style.cssText = `
+    width: 100px;
+    max-width: 800%;
+    background: #000;
+    color: #fff;
+    font-family: Arial, sans-serif;
+    font-size: 9px;
+    border-radius: 12px;
+    overflow: hidden;
+    line-height: 1.2em;
+    padding: 8px;
+    display: inline-block;
+    position: fixed;
+    left: -9999px;
+  `;
+
+  let html = `
+    <div style="background:#d4af37;color:#000;text-align:center;padding:6px;font-weight:900;font-size:14px;box-shadow:0 0 6px #d4af37,0 0 12px #f5d76e;">
+      • TICKET
+    </div>
+    <div style="text-align:center;font-size:7px;color:#aaa;padding:2px;">
+      ${new Date().toLocaleString("pt-BR")}
+    </div>
+  `;
+
+  Object.keys(jogos).forEach(jogo => {
+    html += `
+      <div style="background:#111;margin:4px 0;padding:4px;border-radius:6px;font-size:5px;">
+        <div style="font-weight:bold;color:#d4af37;margin-bottom:2px;">${jogo}</div>
+    `;
+    jogos[jogo].forEach(c => {
+      html += `
+        <div style="display:flex;justify-content:space-between;margin:1px 0;font-size:5px;">
+          <span>${c.mercado} ${c.nome}</span>
+          <span style="color:#d4af37;font-weight:bold;">${c.odd.toFixed(2)}</span>
+        </div>
+      `;
+    });
+    html += `</div>`;
+  });
+
+  html += `
+    <div style="background:#111;margin:4px 0;padding:4px;border-radius:6px;font-size:5px;">
+      <div style="display:flex;justify-content:space-between"><span>Odd Total</span><b>${totalOdd.toFixed(2)}</b></div>
+      <div style="display:flex;justify-content:space-between"><span>Valor</span><b>R$ ${valor.toFixed(2)}</b></div>
+      <div style="display:flex;justify-content:space-between"><span>Retorno</span><b style="color:#d4af37;">R$ ${retorno}</b></div>
+    </div>
+    <div style="text-align:center;font-size:5px;color:#888;padding:2px;">Boa sorte!</div>
+  `;
+
+  ticket.innerHTML = html;
+  document.body.appendChild(ticket);
+
+  html2canvas(ticket, {scale:3, backgroundColor:"#000"}).then(canvas => {
+    const link = document.createElement("a");
+    link.download = "probet_ticket.png";
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+    document.body.removeChild(ticket);
+  });
+
+  cupom = [];
+  mostrar();
+  marcarSelecionados();
+}
+// ==================== TOAST ====================
+function mostrarToast(){
+  let toast = document.getElementById("toast");
+  if(!toast){
+    toast = document.createElement("div");
+    toast.id = "toast";
+    toast.style.cssText = `
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #d4af37;
+      color: black;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 14px;
+      z-index: 9999;
+      display: none;
+    `;
+    document.body.appendChild(toast);
+  }
+  toast.innerText = "Ticket gerado com sucesso!";
+  toast.style.display = "block";
+  setTimeout(()=>{ toast.style.display = "none"; },3000);
+}
+
+// ==================== BOTÃO ====================
+document.getElementById("btnApostar")?.addEventListener("click", apostar);
+function verMaisEscanteios(btn,jogoIndex){
+  let wrapper = document.getElementById("escanteiosWrapper");
+  let aberto = btn.getAttribute("data-aberto") === "true";
+
+  let escMain = JSON.parse(btn.getAttribute("data-main"));
+  let escExtra = JSON.parse(btn.getAttribute("data-extra"));
+
+  // Limpa todas as linhas
+  wrapper.innerHTML = "";
+
+  if(!aberto){
+    // Mostrar principais + extras
+    escMain.concat(escExtra).forEach(l => {
+      wrapper.innerHTML += linhaMercado(eventos[jogoIndex],"escanteios",l,jogoIndex).replace('class="linha"','class="linha escanteio"');
+    });
+    btn.innerText = "Ver Menos";
+    btn.setAttribute("data-aberto","true");
+  } else {
+    // Mostrar só principais
+    escMain.forEach(l => {
+      wrapper.innerHTML += linhaMercado(eventos[jogoIndex],"escanteios",l,jogoIndex).replace('class="linha"','class="linha escanteio"');
+    });
+    btn.innerText = "Ver Mais";
+    btn.setAttribute("data-aberto","false");
+  }
+}
+</script>
+</body>
+</html>
